@@ -1,0 +1,172 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<title>Search Students</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #f3f5fa;
+  margin: 0;
+  padding: 20px;
+  color: #26344a;
+}
+.container {
+  max-width: 900px;
+  margin: 30px auto;
+  background: white;
+  padding: 22px;
+  border-radius: 12px;
+}
+h2 {
+  color: #182747;
+  text-align: center;
+}
+input {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #ccc;
+  border-radius: 7px;
+  box-sizing: border-box;
+  margin: 12px 0;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 20px;
+}
+th, td {
+  padding: 11px;
+  border: 1px solid #ddd;
+  text-align: left;
+}
+th {
+  background: #182747;
+  color: white;
+}
+.table-wrap {
+  overflow-x: auto;
+}
+#message {
+  text-align: center;
+  color: #64748b;
+}
+a {
+  color: #1769aa;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>Search Student Records</h2>
+
+<p>Enter a name, admission number, course or email.</p>
+
+<input
+  type="search"
+  id="searchInput"
+  placeholder="Search students..."
+  oninput="searchStudents()"
+>
+
+<p id="message">Enter a search term to find students.</p>
+
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Admission No.</th>
+<th>Gender</th>
+<th>Course</th>
+<th>Email</th>
+<th>Year</th>
+</tr>
+</thead>
+
+<tbody id="results"></tbody>
+</table>
+</div>
+
+<p><a href="dashboard.html">Back to Dashboard</a></p>
+
+</div>
+
+<script>
+
+const students = JSON.parse(
+  localStorage.getItem("students") || "[]"
+);
+
+function searchStudents() {
+
+  const term = document
+    .getElementById("searchInput")
+    .value.trim().toLowerCase();
+
+  const results = document.getElementById("results");
+  const message = document.getElementById("message");
+
+  results.innerHTML = "";
+
+  if (!term) {
+    message.textContent = "Enter a search term to find students.";
+    return;
+  }
+
+  const matches = students.filter(student => {
+
+    return [
+      student.name,
+      student.admission,
+      student.gender,
+      student.course,
+      student.email,
+      student.year
+    ].some(value =>
+      String(value || "").toLowerCase().includes(term)
+    );
+
+  });
+
+  if (matches.length === 0) {
+    message.textContent = "No matching students found.";
+    return;
+  }
+
+  message.textContent =
+    matches.length + " student(s) found.";
+
+  matches.forEach(student => {
+
+    const row = document.createElement("tr");
+
+    [
+      student.name,
+      student.admission,
+      student.gender,
+      student.course,
+      student.email,
+      student.year
+    ].forEach(value => {
+
+      const cell = document.createElement("td");
+      cell.textContent = value || "";
+      row.appendChild(cell);
+
+    });
+
+    results.appendChild(row);
+
+  });
+}
+
+</script>
+
+</body>
+</html>
